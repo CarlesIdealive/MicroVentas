@@ -1,0 +1,8 @@
+@Catalogo.API_HostAddress = http://localhost:5127
+
+GET {{Catalogo.API_HostAddress}}/productos/
+Accept: application/json
+
+###
+GET {{Catalogo.API_HostAddress}}/productos/11
+Accept: application/json

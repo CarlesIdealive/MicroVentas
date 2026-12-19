@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AppHost1/AppHost1.csproj" Id="cdfe4ee9-70f8-49ee-8a29-086b227b96f4" />
+  <Project Path="Catalogo.API/Catalogo.API.csproj" />
+  <Project Path="Pedidos.API/Pedidos.API.csproj" />
+  <Project Path="ServiceDefaults1/ServiceDefaults1.csproj" Id="91da1074-20a4-4340-8b0a-922791c594c1" />
+</Solution>

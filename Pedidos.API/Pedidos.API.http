@@ -1,0 +1,25 @@
+@Pedidos.API_HostAddress = http://localhost:5167
+
+GET {{Pedidos.API_HostAddress}}/pedidos/
+Accept: application/json
+
+###
+GET {{Pedidos.API_HostAddress}}/pedidos/1
+Accept: application/json
+
+###
+POST {{Pedidos.API_HostAddress}}/pedidos
+Content-Type: application/json
+
+{
+    "detalles": [
+     {
+      "productoId": 1,
+      "cantidad": 1
+    },
+     {
+      "productoId": 2,
+      "cantidad": 2
+    }
+    ]
+}

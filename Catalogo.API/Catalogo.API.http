@@ -4,5 +4,14 @@ GET {{Catalogo.API_HostAddress}}/productos/
 Accept: application/json
 
 ###
-GET {{Catalogo.API_HostAddress}}/productos/11
+GET {{Catalogo.API_HostAddress}}/productos/2
 Accept: application/json
+
+###
+POST {{Catalogo.API_HostAddress}}/productos/
+Content-Type: application/json
+{
+  "nombre": "Producto 2",
+  "descripcion": "Esta es la descriocion del prodcuto 2",
+  "precio": 100
+}

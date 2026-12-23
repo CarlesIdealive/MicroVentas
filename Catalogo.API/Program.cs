@@ -1,7 +1,6 @@
 using Catalogo.API.Datos;
 using Catalogo.API.DTOs;
 using Catalogo.API.Entidades;
-using Catalogo.API.Servicios;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

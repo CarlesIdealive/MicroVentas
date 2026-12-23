@@ -4,6 +4,7 @@ using Pedidos.API.Datos;
 using Pedidos.API.Dtos;
 using Pedidos.API.Entidades;
 using Pedidos.API.Sercicios;
+using Pedidos.API.Utilidades;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,22 +44,29 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 var pedidos = app.MapGroup("/pedidos");
-pedidos.MapGet("/", async (Pedidos.API.Sercicios.ServcioPedidosEnMemoria servicio) =>
+pedidos.MapGet("/", async (PedidosDbContext db, CancellationToken cancellationToken) =>
 {
-    var pedidos = await servicio.ObtenerTodos();
-    return Results.Ok(pedidos);
+    var pedidos = await db.Pedidos
+        .AsNoTracking()
+        .Include(p => p.Detalles)
+        .ToListAsync(cancellationToken);
+    var dtos = pedidos.Select(p => p.ConvertirADTO());
+    return Results.Ok(dtos);
 });
-pedidos.MapGet("/{id:int}", async (int id, Pedidos.API.Sercicios.ServcioPedidosEnMemoria servicio) =>
+pedidos.MapGet("/{id:int}", async (int id, PedidosDbContext db, CancellationToken cancellationToken) =>
 {
-    var pedido = await servicio.ObtenerPorId(id);
+    var pedido = await db.Pedidos
+        .AsNoTracking()
+        .Include(p => p.Detalles)
+        .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     if (pedido is null)
     {
         return Results.NotFound();
     }
-    return Results.Ok(pedido);
+    return Results.Ok(pedido.ConvertirADTO());
 });
 pedidos.MapPost("/", async (CrearPedidoDto dto, 
-    ServcioPedidosEnMemoria servicio,
+    PedidosDbContext db,
     IHttpClientFactory httpClientFactory,
     CancellationToken cancellationToken,
     ILogger<Program> logger,
@@ -118,8 +126,17 @@ pedidos.MapPost("/", async (CrearPedidoDto dto,
     }
 
 
-    var pedidoCreado = await servicio.Crear(detalles);
-    return Results.Created($"/pedidos/{pedidoCreado.Id}", pedidoCreado);
+    var pedidoCreado =  new Pedido
+    {
+        FechaCreacion = DateTime.UtcNow,
+        Estado =  EstadoPedido.Pendiente,
+        Detalles = detalles,
+        Total = detalles.Sum(d => d.Cantidad * d.PrecioUnitario)
+    };
+
+    db.Pedidos.Add(pedidoCreado);
+    await db.SaveChangesAsync(cancellationToken);
+    return Results.Created($"/pedidos/{pedidoCreado.Id}", pedidoCreado.ConvertirADTO());
 });
 
 

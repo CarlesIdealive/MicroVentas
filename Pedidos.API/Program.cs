@@ -1,9 +1,19 @@
+using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Pedidos.API.Datos;
 using Pedidos.API.Dtos;
 using Pedidos.API.Entidades;
 using Pedidos.API.Sercicios;
-using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("pedidosdb") 
+    ?? throw new InvalidOperationException("Connection string 'PedidosDbContext' not found.");
+
+builder.Services.AddDbContext<PedidosDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
+builder.EnrichSqlServerDbContext<PedidosDbContext>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

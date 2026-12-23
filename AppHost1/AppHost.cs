@@ -19,10 +19,10 @@ catalogbuilder.AddEFMigrations("catalogos-migration").RunDatabaseUpdateOnStart()
 // Referencia del proyecto Pedidos.API y su dependencia de la base de datos
 var pedidosDB = sqlServer.AddDatabase("pedidosdb", "PedidosDB");
 // Referencia del proyecto Pedidos.API y su dependencia de la base de datos
-builder.AddDotnetProject("pedidos", "../Pedidos.API/Pedidos.API.csproj")
+var pedidosbuilder = builder.AddDotnetProject("pedidos", "../Pedidos.API/Pedidos.API.csproj")
     .WithReference(catalogbuilder)
     .WithReference(pedidosDB).WaitFor(pedidosDB);
-
+pedidosbuilder.AddEFMigrations("pedidos-migration").RunDatabaseUpdateOnStart();
 
 
 

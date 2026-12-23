@@ -6,7 +6,7 @@ public class Pedido
     public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
     public EstadoPedido Estado { get; set; } = EstadoPedido.Pendiente;
     public List<DetallePedido> Detalles { get; set; } = [];
-    public decimal Total => Detalles.Sum(d => d.Subtotal);
+    public decimal Total { get; set; }
 }
 
 

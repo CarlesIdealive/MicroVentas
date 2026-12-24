@@ -15,7 +15,7 @@ Content-Type: application/json
     "detalles": [
      {
       "productoId": 1,
-      "cantidad": 1
+      "cantidad": 6
     },
      {
       "productoId": 2,

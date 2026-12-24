@@ -23,8 +23,8 @@ builder.Services.AddOpenApi();
 // Add common Aspire services: service discovery, resilience, health checks, and OpenTelemetry.
 builder.AddServiceDefaults();
 
-
-builder.Services.AddHttpClient("Catalogo", client =>
+// Add a typed HTTP client for the catalog service.
+builder.Services.AddHttpClient<IClienteCatalogo, ClienteCatalogo>( client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["CatalogoUrl"] ?? "http://localhost:5127");
     client.Timeout = TimeSpan.FromSeconds(2);
@@ -67,7 +67,7 @@ pedidos.MapGet("/{id:int}", async (int id, PedidosDbContext db, CancellationToke
 });
 pedidos.MapPost("/", async (CrearPedidoDto dto, 
     PedidosDbContext db,
-    IHttpClientFactory httpClientFactory,
+    IClienteCatalogo clienteCatalogo,
     CancellationToken cancellationToken,
     ILogger<Program> logger,
     IConfiguration configuration
@@ -84,7 +84,7 @@ pedidos.MapPost("/", async (CrearPedidoDto dto,
     }
     logger.LogInformation("Creando pedido con {CantidadDetalles} detalles.", dto.Detalles.Count);
 
-    var httpClient = httpClientFactory.CreateClient("Catalogo");
+    //var httpClient = httpClientFactory.CreateClient("Catalogo");
     var detalles = new List<DetallePedido>();
 
     try
@@ -92,20 +92,11 @@ pedidos.MapPost("/", async (CrearPedidoDto dto,
 
         foreach (var item in dto.Detalles)
         {
-            using var response = await httpClient.GetAsync($"/productos/{item.ProductoId}", cancellationToken);
-            if (response.StatusCode == HttpStatusCode.NotFound)
-            {
-                return Results.BadRequest($"El producto con id {item.ProductoId} no existe en el catalogo.");
-            }
-            if (!response.IsSuccessStatusCode)
-            {
-                return Results.StatusCode((int)response.StatusCode);
-            }
-            var producto = await response.Content.ReadFromJsonAsync<ProductoCatalogoDto>(cancellationToken: cancellationToken);
+            //using var response = await httpClient.GetAsync($"/productos/{item.ProductoId}", cancellationToken);
+            var producto = await clienteCatalogo.ObtenerProductoPorId(item.ProductoId, cancellationToken);
             if (producto is null)
-            {
-                return Results.StatusCode((int)HttpStatusCode.InternalServerError);
-            }
+                return Results.BadRequest($"El producto con id {item.ProductoId} no existe en el catálogo.");
+
             detalles.Add(new DetallePedido
             {
                 ProductoId = item.ProductoId,
@@ -113,10 +104,17 @@ pedidos.MapPost("/", async (CrearPedidoDto dto,
                 Cantidad = item.Cantidad,
                 PrecioUnitario = producto.Precio
             });
-
         }
-    
     }
+    catch (HttpRequestException ex)
+    {
+        logger.LogError(ex, ex.Message);
+        return Results.Problem("No se pudo conectar con el servicio de catálogo.",
+            statusCode: (int)HttpStatusCode.ServiceUnavailable);
+    }
+
+
+
     catch (OperationCanceledException ex)
         when (cancellationToken.IsCancellationRequested)
     {
